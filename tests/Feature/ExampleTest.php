@@ -3,9 +3,12 @@
 namespace Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
+use Wink\Http\Controllers\ImageUploadsController;
 
 class ExampleTest extends TestCase
 {
@@ -48,5 +51,25 @@ class ExampleTest extends TestCase
             ->get('/__session-test/cookie')
             ->assertOk()
             ->assertSeeText('2');
+    }
+
+    public function testWinkUploadsReturnPublicRelativeUrls()
+    {
+        $this->withoutExceptionHandling();
+        config([
+            'wink.storage_disk' => 'wink_public',
+            'wink.storage_path' => 'images',
+        ]);
+        Storage::fake('wink_public', config('filesystems.disks.wink_public'));
+        Route::post('/__wink-upload-test', [ImageUploadsController::class, 'upload']);
+
+        $response = $this->post('/__wink-upload-test', [
+            'image' => UploadedFile::fake()->create('image.jpg', 1, 'image/jpeg'),
+        ]);
+
+        $response->assertOk();
+        $url = $response->json('url');
+        $this->assertStringStartsWith('/wink/images/', $url);
+        Storage::disk('wink_public')->assertExists(substr($url, strlen('/wink/')));
     }
 }

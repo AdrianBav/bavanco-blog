@@ -55,6 +55,13 @@ return [
             'visibility' => 'public',
         ],
 
+        'wink_public' => [
+            'driver' => 'local',
+            'root' => public_path('wink'),
+            'url' => '/wink',
+            'visibility' => 'public',
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

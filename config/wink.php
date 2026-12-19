@@ -26,9 +26,9 @@ return [
     |
     */
 
-    'storage_disk' => env('WINK_STORAGE_DISK', 'local'),
+    'storage_disk' => env('WINK_STORAGE_DISK', 'wink_public'),
 
-    'storage_path' => env('WINK_STORAGE_PATH', 'public/wink/images'),
+    'storage_path' => env('WINK_STORAGE_PATH', 'images'),
 
     /*
     |--------------------------------------------------------------------------
